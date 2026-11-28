@@ -95,7 +95,7 @@ Future<void> setTheme() async {
   themeTick.value++;
   WidgetsBinding.instance.addPostFrameCallback((_) => rebuildAll());
 }
-const appVer = '1.6.0';
+const appVer = '1.6.1';
 int netQ(Map<String, dynamic> l) => (l['q'] as int) - ((l['rq'] ?? 0) as int);
 String fa(String s) => s.replaceAllMapped(RegExp(r'[0-9]'), (m) => _fd[int.parse(m[0]!)]);
 String en(String s) {
@@ -716,7 +716,7 @@ class _HomeState extends State<Home> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('به برنامه‌ی آسیا خوش آمدید 👋', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
-            const Text('۱) در «تنظیمات» نام و تلفن فروشگاه را بنویسید.\n۲) با «کالای جدید» یا «اسکن بارکد» کالاهایتان را ثبت کنید.\n۳) از «فروش جدید» یا «فروش سریع» اولین فاکتور را بزنید.', style: TextStyle(height: 1.7)),
+            const Text('۱) از منوی ☰ بخش «تنظیمات» نام و تلفن فروشگاه را بنویسید.\n۲) با «کالای جدید» یا «اسکن بارکد» کالاهایتان را ثبت کنید.\n۳) از «فروش جدید» یا «فروش سریع» اولین فاکتور را بزنید.', style: TextStyle(height: 1.7)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, children: [
               FilledButton.tonalIcon(onPressed: addDemo, icon: const Icon(Icons.science_outlined), label: const Text('امتحان با کالاهای نمونه')),
@@ -730,6 +730,58 @@ class _HomeState extends State<Home> {
       return Card(color: cWarn, child: ListTile(dense: true, leading: const Icon(Icons.science_outlined), title: const Text('کالاهای نمونه در لیست هست'), trailing: const Text('پاک کردن'), onTap: clearDemo));
     }
     return const SizedBox.shrink();
+  }
+
+  Widget dHead(String t) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+        child: Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: purple)),
+      );
+
+  Widget dItem(IconData i, String t, Widget page, {int badge = 0}) => ListTile(
+        leading: Icon(i),
+        title: Text(t),
+        trailing: badge > 0 ? Badge(label: Text(fa('$badge'))) : null,
+        onTap: () {
+          Navigator.pop(context);
+          go(page);
+        },
+      );
+
+  Widget buildDrawer() {
+    final chq = chqAlerts().length;
+    return Drawer(
+      child: SafeArea(
+        child: ListView(padding: EdgeInsets.zero, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(children: [
+              logoImg(44),
+              const SizedBox(width: 12),
+              Expanded(child: Text(st.shop, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+            ]),
+          ),
+          const Divider(),
+          dHead('فروش و مشتری'),
+          dItem(Icons.people, 'مشتریان', const CustomersPage()),
+          dItem(Icons.account_balance_wallet, 'بدهکاران', const DebtPage()),
+          dItem(Icons.request_quote_outlined, 'چک\u200cها', const ChequesPage(), badge: chq),
+          dHead('انبار و خرید'),
+          dItem(Icons.shopping_cart_checkout, 'فاکتور خرید', const PurchasePage()),
+          dItem(Icons.local_shipping_outlined, 'تأمین\u200cکننده\u200cها', const SuppliersPage()),
+          dItem(Icons.price_change_outlined, 'پیشنهاد قیمت', const PriceAdvicePage()),
+          dHead('گزارش\u200cها'),
+          dItem(Icons.bar_chart, 'گزارش فروش و سود', const ReportPage()),
+          dItem(Icons.payments_outlined, 'هزینه\u200cها', const ExpensesPage()),
+          dItem(Icons.table_chart, 'اکسل', const ExcelPage()),
+          dHead('ابزار'),
+          dItem(Icons.menu_book_outlined, 'کاتالوگ', const CatalogPage()),
+          dItem(Icons.notifications_active_outlined, 'اعلان\u200cها', const NotifyPage()),
+          dItem(Icons.settings, 'تنظیمات', const SettingsPage()),
+          dItem(Icons.help_outline, 'راهنما', const HelpPage()),
+          const SizedBox(height: 12),
+        ]),
+      ),
+    );
   }
 
   Widget stat(String t, String v, Color c) => Expanded(
@@ -771,40 +823,22 @@ class _HomeState extends State<Home> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Column(children: [
               Row(children: [
+                nav(Icons.flash_on, 'فروش سریع', () => go(const QuickSalePage())),
                 nav(Icons.point_of_sale, 'فروش جدید', () => go(const SalePage())),
                 nav(Icons.move_to_inbox, 'ورود کالا', () => go(const StockInPage())),
                 nav(Icons.receipt_long, 'فاکتورها', () => go(const InvoicesPage())),
-                nav(Icons.people, 'مشتریان', () => go(const CustomersPage())),
-              ]),
-              const SizedBox(height: 4),
-              Row(children: [
-                nav(Icons.bar_chart, 'گزارش', () => go(const ReportPage())),
-                nav(Icons.account_balance_wallet, 'بدهکاران', () => go(const DebtPage())),
-                nav(Icons.table_chart, 'اکسل', () => go(const ExcelPage())),
-                nav(Icons.settings, 'تنظیمات', () => go(const SettingsPage())),
-              ]),
-              const SizedBox(height: 4),
-              Row(children: [
-                nav(Icons.flash_on, 'فروش سریع', () => go(const QuickSalePage())),
-                nav(Icons.payments_outlined, 'هزینه\u200cها', () => go(const ExpensesPage())),
-                nav(Icons.request_quote_outlined, 'چک\u200cها', () => go(const ChequesPage())),
-                nav(Icons.local_shipping_outlined, 'تأمین\u200cکننده', () => go(const SuppliersPage())),
-              ]),
-              const SizedBox(height: 4),
-              Row(children: [
-                nav(Icons.shopping_cart_checkout, 'فاکتور خرید', () => go(const PurchasePage())),
-                nav(Icons.price_change_outlined, 'پیشنهاد قیمت', () => go(const PriceAdvicePage())),
-                nav(Icons.menu_book_outlined, 'کاتالوگ', () => go(const CatalogPage())),
-                nav(Icons.notifications_active_outlined, 'اعلان\u200cها', () => go(const NotifyPage())),
               ]),
             ]),
           ),
           if (list.isEmpty) const Padding(padding: EdgeInsets.all(32), child: Text('کالایی پیدا نشد. با دکمه‌ی پایین کالا اضافه کنید.')),
         ]);
     return Scaffold(
+      drawer: buildDrawer(),
       appBar: AppBar(
         title: Text(sel.isEmpty ? st.shop : '${fa('${sel.length}')} انتخاب'),
-        leading: sel.isEmpty ? null : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(sel.clear)),
+        leading: sel.isEmpty
+            ? Builder(builder: (c) => IconButton(tooltip: 'منو', icon: Badge(isLabelVisible: chqAlerts().isNotEmpty, child: const Icon(Icons.menu)), onPressed: () => Scaffold.of(c).openDrawer()))
+            : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(sel.clear)),
         actions: [
           IconButton(tooltip: 'تغییر درصدی قیمت', icon: const Icon(Icons.trending_up), onPressed: bulkMenu),
           IconButton(tooltip: 'ارسال لیست', icon: const Icon(Icons.share), onPressed: shareMenu),
@@ -3030,6 +3064,7 @@ class HelpPage extends StatelessWidget {
     ['تأمین\u200cکننده\u200cها', 'نام و تلفن عمده\u200cفروش\u200cها را ثبت کنید. داخل هر کدام «خرید نسیه» (بدهکار شدن به او) و «ثبت پرداخت» را بزنید تا مانده\u200cی حسابتان با او همیشه معلوم باشد.'],
     ['چک\u200cها', 'چک دریافتی یا پرداختی را با مبلغ و تاریخ سررسید (مثلاً ۱۴۰۵/۰۹/۱۵) ثبت کنید. تا ۳ روز مانده به سررسید و بعد از آن، در صفحه\u200cی اصلی هشدار می\u200cبینید. بعد از وصول یا پرداخت، دکمه\u200cی تیک را بزنید.'],
     ['کالاهای نمونه', 'در برنامه\u200cی خالی می\u200cتوانید «امتحان با کالاهای نمونه» را بزنید تا برنامه را بدون ثبت کالای واقعی امتحان کنید. بعد با «پاک کردن» در صفحه\u200cی اصلی فقط کالاهای نمونه حذف می\u200cشوند.'],
+    ['منوی کناری', 'دکمه\u200cی ☰ بالای صفحه\u200cی اصلی همه\u200cی بخش\u200cها را به\u200cصورت دسته\u200cبندی\u200cشده نشان می\u200cدهد: مشتریان، بدهکاران، چک\u200cها، فاکتور خرید، تأمین\u200cکننده\u200cها، گزارش\u200cها، هزینه\u200cها، اکسل، کاتالوگ، اعلان\u200cها و تنظیمات. روی دکمه\u200cی ☰ وقتی چکی نزدیک سررسید باشد، نقطه\u200cی هشدار می\u200cآید. چهار دکمه\u200cی پرکاربرد (فروش سریع، فروش جدید، ورود کالا، فاکتورها) همیشه در صفحه\u200cی اصلی هستند.'],
     ['گزارش خطا', 'اگر برنامه خطا داد یا درست کار نکرد، از «تنظیمات ← ارسال گزارش خطا» فایل را برای پشتیبانی بفرستید.'],
   ];
   @override
