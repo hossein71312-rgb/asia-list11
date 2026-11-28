@@ -138,7 +138,8 @@ jobs:
           m = 'android/app/src/main/AndroidManifest.xml'
           shutil.copyfile(m, m + '.orig')
           s = open(m, encoding='utf-8').read()
-          boot = '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    '
+          boot = ('<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    '
+                  '<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    ')
           s = s[:s.index('<application')] + boot + s[s.index('<application'):]
           recv = ('\n        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />'
                   '\n        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">'
@@ -173,11 +174,11 @@ jobs:
           PYEOF
       - run: flutter pub get
       - run: dart run flutter_launcher_icons
-      - name: Build APK (v1.6.0)
+      - name: Build APK (v1.6.1)
         id: build16
         continue-on-error: true
-        run: flutter build apk --release --build-name=1.6.0 --build-number=$(( $(date +%s) / 60 )) --target-platform android-arm,android-arm64 --no-shrink
-      - name: Build APK (v1.6.0 without notifications, if full v1.6.0 failed)
+        run: flutter build apk --release --build-name=1.6.1 --build-number=$(( $(date +%s) / 60 )) --target-platform android-arm,android-arm64 --no-shrink
+      - name: Build APK (v1.6.1 without notifications, if full v1.6.1 failed)
         id: build16lite
         if: steps.build16.outcome == 'failure'
         continue-on-error: true
@@ -188,9 +189,9 @@ jobs:
             if [ -f "$f.orig" ]; then cp "$f.orig" "$f"; fi
           done
           flutter pub get
-          flutter build apk --release --build-name=1.6.0 --build-number=$(( $(date +%s) / 60 )) --target-platform android-arm,android-arm64 --no-shrink
-          echo "⚠️ نسخه‌ی ۱.۶.۰ کامل ساخته نشد؛ نسخه‌ی ۱.۶.۰ بدون اعلان روی گوشی ساخته شد. لاگ مرحله‌ی Build APK (v1.6.0) را بفرستید." >> "$GITHUB_STEP_SUMMARY"
-      - name: Build APK (fallback v1.5.0 if v1.6.0 failed)
+          flutter build apk --release --build-name=1.6.1 --build-number=$(( $(date +%s) / 60 )) --target-platform android-arm,android-arm64 --no-shrink
+          echo "⚠️ نسخه‌ی ۱.۶.۱ کامل ساخته نشد؛ نسخه‌ی ۱.۶.۱ بدون اعلان روی گوشی ساخته شد. لاگ مرحله‌ی Build APK (v1.6.1) را بفرستید." >> "$GITHUB_STEP_SUMMARY"
+      - name: Build APK (fallback v1.5.0 if v1.6.1 failed)
         if: steps.build16.outcome == 'failure' && steps.build16lite.outcome == 'failure'
         run: |
           cp fallback/main.dart lib/main.dart
@@ -201,7 +202,7 @@ jobs:
           done
           flutter pub get
           flutter build apk --release --build-name=1.5.0 --build-number=$(( $(date +%s) / 60 )) --target-platform android-arm,android-arm64 --no-shrink
-          echo "⚠️ نسخه‌ی ۱.۶.۰ ساخته نشد و نسخه‌ی قبلی (۱.۵.۰) ساخته شد. لاگ مراحل Build APK (v1.6.0) را برای پشتیبانی بفرستید." >> "$GITHUB_STEP_SUMMARY"
+          echo "⚠️ نسخه‌ی ۱.۶.۱ ساخته نشد و نسخه‌ی قبلی (۱.۵.۰) ساخته شد. لاگ مراحل Build APK (v1.6.1) را برای پشتیبانی بفرستید." >> "$GITHUB_STEP_SUMMARY"
       - name: Show APK info (version, signature, permissions)
         continue-on-error: true
         run: |
